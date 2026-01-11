@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ROV LUCKY DRAW</title>
+    
+    <style id="secure-gate">
+        html, body { display: none !important; visibility: hidden !important; opacity: 0 !important; background: #000 !important; }
+    </style>
+
+    <script>
+        (function() {
+            // โดเมนที่อนุญาต (ไม่ต้องใส่ https:// เพราะเช็คแค่ชื่อ host)
+            const targetHost = "rovv2-20whaq3hr-hgyhgu393s-projects.vercel.app";
+            const currentHost = window.location.hostname.toLowerCase();
+
+            // ตรวจสอบความถูกต้องของโดเมน
+            if (currentHost === targetHost || currentHost === "localhost" || currentHost === "127.0.0.1") {
+                document.addEventListener("DOMContentLoaded", function() {
+                    const gate = document.getElementById("secure-gate");
+                    if (gate) gate.remove(); // ปลดล็อค UI เมื่อโดเมนถูกต้อง
+                });
+            } else {
+                // ถ้าโดเมนผิด สั่งทำลายข้อมูลในหน้าเว็บทิ้ง
+                window.stop();
+                document.documentElement.innerHTML = "";
+                document.write("<html><body style='background:#000;'></body></html>");
+                throw new Error("UNAUTHORIZED");
+            }
+
+            // ระบบป้องกันการ Inspect Code
+            document.addEventListener('contextmenu', e => e.preventDefault());
+            document.onkeydown = function(e) {
+                if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74 || e.keyCode == 67)) || (e.ctrlKey && e.keyCode == 85)) {
+                    return false;
+                }
+            };
+            setInterval(function() { (function() { (function() { return false; })['constructor']('debugger')['call']('action'); })(); }, 50);
+        })();
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;700&display=swap');
+        :root { --gold: #f1c40f; --bg: #0a0e14; --box: #1c242d; --red: #ff4757; }
+        * { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
+        
+        body { font-family: 'Kanit', sans-serif; background: var(--bg); color: white; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
+        .container { display: flex; flex-direction: column; align-items: center; }
+        .title { color: var(--gold); text-shadow: 0 0 15px rgba(241, 196, 15, 0.5); margin: 0; font-size: 30px; font-weight: 700; }
+        .badge { background: var(--red); padding: 5px 15px; border-radius: 50px; margin: 15px 0; font-weight: bold; font-size: 14px; }
+        
+        /* ตารางสุ่ม */
+        .grid { display: grid; grid-template-columns: repeat(3, 100px); grid-gap: 10px; position: relative; padding: 10px; background: #000; border: 2px solid #2c3e50; border-radius: 15px; }
+        .box { width: 100px; height: 100px; background: var(--box); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; color: #3d4a5d; border: 1px solid #222; text-align: center; }
+        .prize { color: var(--gold); border: 1px solid var(--gold); background: #1a1a00; font-size: 16px; }
+        
+        /* กรอบไฟวิ่ง */
+        .active-frame { position: absolute; width: 104px; height: 104px; border: 4px solid var(--gold); border-radius: 12px; box-shadow: 0 0 20px var(--gold); z-index: 99; display: none; pointer-events: none; }
+        
+        .btn-go { margin-top: 25px; padding: 12px 50px; font-size: 20px; font-weight: 700; background: var(--gold); border: none; border-radius: 8px; cursor: pointer; color: #000; box-shadow: 0 5px 0 #b8960c; transition: 0.1s; }
+        .btn-go:active { transform: translateY(3px); box-shadow: 0 2px 0 #b8960c; }
+        .btn-go:disabled { opacity: 0.5; filter: grayscale(1); box-shadow: none; }
+
+        /* หน้าแสดงรางวัล */
+        #verify-ui { display: none; background: var(--box); padding: 30px 20px; border-radius: 20px; width: 320px; border: 2px solid var(--gold); text-align: center; }
+        .input-id { width: 90%; padding: 12px; border-radius: 8px; border: 1px solid #34495e; background: #000; color: #fff; margin: 15px 0; font-size: 16px; text-align: center; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div id="draw-ui" class="container">
+        <div class="title">ROV LUCKY DRAW</div>
+        <div class="badge">สิทธิ์คงเหลือ: <span id="count">2</span> ครั้ง</div>
+        
+        <div class="grid">
+            <div class="active-frame" id="selector"></div>
+            <div class="box" id="b0">เกลือ</div>
+            <div class="box" id="b1">เกลือ</div>
+            <div class="box prize" id="b2">1,000<br>คูปอง</div>
+            <div class="box" id="b7">เกลือ</div>
+            <div class="box" style="border:none; background:transparent;"></div>
+            <div class="box" id="b3">เกลือ</div>
+            <div class="box" id="b6">เกลือ</div>
+            <div class="box" id="b5">เกลือ</div>
+            <div class="box" id="b4">เกลือ</div>
+        </div>
+        
+        <div id="msg" style="margin-top:15px; color:#888; font-weight:bold; height:20px;"></div>
+        <button class="btn-go" id="btn-spin" onclick="startDraw()">เริ่มสุ่ม</button>
+    </div>
+
+    <div id="verify-ui">
+        <h2 style="color:var(--gold); margin:0;">ยินดีด้วย!</h2>
+        <p>คุณได้รับ 1,000 คูปอง<br>กรุณายืนยัน Open ID</p>
+        <div id="err" style="display:none; color:var(--red); font-size:12px; margin-bottom:10px;">เกิดข้อผิดพลาด: ระบบไม่พบข้อมูลไอดีนี้</div>
+        <input type="text" id="id-input" class="input-id" placeholder="กรอก Open ID 32 หลัก">
+        <button class="btn-go" style="width:100%" onclick="document.getElementById('err').style.display='block'">ยืนยันรับของรางวัล</button>
+    </div>
+
+    <script>
+        const slotMap = [0, 1, 2, 3, 4, 5, 6, 7];
+        let spinning = false;
+        let attempts = 0;
+
+        function startDraw() {
+            if (spinning || attempts >= 2) return;
+            
+            spinning = true;
+            attempts++;
+            document.getElementById('count').innerText = 2 - attempts;
+            document.getElementById('btn-spin').disabled = true;
+            document.getElementById('msg').innerText = "กำลังสุ่มรางวัล...";
+
+            const selector = document.getElementById('selector');
+            selector.style.display = 'block';
+
+            // ตั้งค่าเป้าหมาย (สุ่มให้ได้เกลือเป็นหลัก โอกาสได้คูปอง 0.1%)
+            const isWinner = Math.random() < 0.001;
+            const target = isWinner ? 2 : [0,1,3,4,5,6,7][Math.floor(Math.random()*7)];
+            
+            let currentIdx = 0;
+            let totalSteps = 40 + slotMap.indexOf(target);
+            let speed = 50;
+
+            function run() {
+                const box = document.getElementById('b' + slotMap[currentIdx % 8]);
+                selector.style.left = (box.offsetLeft - 2) + 'px';
+                selector.style.top = (box.offsetTop - 2) + 'px';
+                
+                currentIdx++;
+                if (currentIdx <= totalSteps) {
+                    if (currentIdx > totalSteps - 10) speed += 50; // ชะลอตอนจบ
+                    setTimeout(run, speed);
+                } else {
+                    finishDraw(target);
+                }
+            }
+            run();
+        }
+
+        function finishDraw(target) {
+            spinning = false;
+            if (target === 2) {
+                setTimeout(() => {
+                    document.getElementById('draw-ui').style.display = 'none';
+                    document.getElementById('verify-ui').style.display = 'block';
+                }, 1000);
+            } else {
+                document.getElementById('msg').innerText = "เสียใจด้วย คุณได้รับเกลือ";
+                if (attempts < 2) document.getElementById('btn-spin').disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
